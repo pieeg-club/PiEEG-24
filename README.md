@@ -48,12 +48,7 @@ After the restart, open **PiEEG** from the menu, choose **PiEEG-24** and press *
 | **Board** | 65.1 × 56.2 mm, 4 × Ø2.7 mm holes on the Raspberry Pi pattern |
 | **Power** | 5 V battery only |
 
-## Details
-
-Click to open.
-
-<details>
-<summary><b>Board and connectors</b></summary>
+## The board
 
 ![PiEEG-24 board overview](https://raw.githubusercontent.com/pieeg-club/PiEEG-docs/main/public/images/hardware/2026/13/pieeg24_overview.webp)
 
@@ -68,27 +63,13 @@ Click to open.
 
 A rotatable 3D model is in the [docs](https://docs.pieeg.com/hardware/devices/pieeg-24).
 
-</details>
-
-<details>
-<summary><b>Electrodes and montage</b></summary>
+## Electrodes
 
 ![PiEEG-24 electrode connections](https://raw.githubusercontent.com/pieeg-club/PiEEG-docs/main/public/images/hardware/2026/13/pieeg24_electrodes.webp)
 
 Ref goes on the left ear, Bias on the right ear. Both are shared by all three chips.
 
-![PiEEG-24 suggested montage](https://raw.githubusercontent.com/pieeg-club/PiEEG-docs/main/public/images/hardware/2026/13/pieeg24_montage.webp)
-
-| Channels | Sites |
-|---|---|
-| 1–8 (J2) | Fp1, Fp2, C3, C4, P7, P8, O1, O2 |
-| 9–16 (J3) | F7, F8, F3, F4, T7, T8, P3, P4 |
-| 17–24 (J4) | Fz, Cz, Pz, Oz, FC3, FC4, CP3, CP4 |
-
-</details>
-
-<details>
-<summary><b>Raspberry Pi pins</b></summary>
+## Raspberry Pi pins
 
 ![PiEEG-24 Raspberry Pi pins](https://raw.githubusercontent.com/pieeg-club/PiEEG-docs/main/public/images/hardware/2026/13/pieeg24_gpio.webp)
 
@@ -100,10 +81,17 @@ Ref goes on the left ear, Bias on the right ear. Both are shared by all three ch
 
 Shared SPI0: MOSI pin 19, MISO pin 21, SCLK pin 23. Chip 1 drives the clock of chips 2 and 3, so all 24 channels sample together.
 
-</details>
+## Suggested montage
 
-<details>
-<summary><b>Python SDK: quick start</b></summary>
+![PiEEG-24 suggested montage](https://raw.githubusercontent.com/pieeg-club/PiEEG-docs/main/public/images/hardware/2026/13/pieeg24_montage.webp)
+
+| Channels | Sites |
+|---|---|
+| 1–8 (J2) | Fp1, Fp2, C3, C4, P7, P8, O1, O2 |
+| 9–16 (J3) | F7, F8, F3, F4, T7, T8, P3, P4 |
+| 17–24 (J4) | Fz, Cz, Pz, Oz, FC3, FC4, CP3, CP4 |
+
+## Python SDK quick start
 
 **1. Enable SPI.** Run `sudo raspi-config` and choose **Interface Options → SPI → Yes**, then reboot. Keep GPIO19 and GPIO21 free: no SPI1 overlay and no I²S audio overlay in `/boot/firmware/config.txt`.
 
@@ -133,10 +121,7 @@ python3 plot_live.py --save rec.csv  # also record to CSV
 > [!NOTE]
 > Close the PiEEG app before you run these scripts. If an older PiEEG Server is running, run `python3 reset_gpio.py` first to stop it and free the pins.
 
-</details>
-
-<details>
-<summary><b>Python SDK: scripts and code</b></summary>
+## SDK
 
 | Script | What it does |
 |---|---|
@@ -158,10 +143,7 @@ with PiEEG24(sample_rate=250) as dev:
     data = dev.read(250)   # numpy array (250, 24), microvolts
 ```
 
-</details>
-
-<details>
-<summary><b>Datasets</b></summary>
+## Datasets
 
 Each file in [`Dataset`](Dataset) holds 15,000 samples of all 24 channels at about 249 SPS (about 60 s), in µV.
 
@@ -176,12 +158,13 @@ Eye blinks on channel 24, filtered 0.1–15 Hz with [`Dataset/Graph_SDK/eeg_ch24
 
 ![PiEEG-24 eye blinks](https://raw.githubusercontent.com/pieeg-club/PiEEG-docs/main/public/images/hardware/2026/13/pieeg24_blinks.webp)
 
-</details>
-
-## Documentation and support
+## Documentation
 
 - **Docs:** [docs.pieeg.com/hardware/devices/pieeg-24](https://docs.pieeg.com/hardware/devices/pieeg-24) covers setup, pinout, software, specification, troubleshooting and safety.
 - **PDFs:** datasheet, mechanical drawing, pinout guide, quick start and software guide are on the [store page](https://pieeg.com/store/pieeg-24).
+
+## Support
+
 - Discord: [discord.gg/5Ps24p47](https://discord.gg/5Ps24p47)
 - Email: [pieeg@pieeg.com](mailto:pieeg@pieeg.com)
 - More PiEEG projects: [github.com/pieeg-club](https://github.com/pieeg-club)
