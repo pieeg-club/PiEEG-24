@@ -21,26 +21,20 @@ Linux app · PiEEG-server · Python SDK
 
 ## Software for PiEEG-24
 
-There are three ways to use the board. **New here? Start with the Linux app.**
+There are three ways to use the board.
 
-| | [1. Linux app](#1-linux-app) | [2. PiEEG-server](#2-pieeg-server) | [3. Python SDK](#3-python-sdk) |
+| | [1. PiEEG-server](#1-pieeg-server) | [2. Linux app](#2-linux-app) | [3. Python SDK](#3-python-sdk) |
 |---|---|---|---|
-| **Best for** | Seeing and recording EEG right away | Watching from another device, or feeding your own program | Writing your own Python code |
-| **Coding** | None | None to watch, a little to use the data | Python |
-| **You get** | A window with live channels, spectrum, head map and recording | The same dashboard in a browser, plus a live data stream | Self-test, live plot, recording scripts and a driver |
-| **Install** | One command | Included in the Linux app | `git clone` |
+| **Best for** | Watching from another device, or feeding your own program | Seeing and recording EEG on the Raspberry Pi | Writing your own Python code |
+| **Coding** | None to watch, a little to use the data | None | Python |
+| **You get** | A live dashboard in any browser, plus a live data stream | A window with live channels, spectrum, head map and recording | Self-test, live plot, recording scripts and a driver |
+| **Install** | [One command](#install) | [The same command](#install) | `git clone` |
 
 Only one program can use the board at a time. Close one before you start another.
 
-## 1. Linux app
+## Install
 
-See and record all 24 channels in one window. It also works with PiEEG-8 and PiEEG-16.
-
-![Start PiEEG in three steps, then see the live data](Images/pieeg-linux-easy-start.png)
-
-### Install on the Raspberry Pi
-
-Needs the 64-bit Raspberry Pi OS with desktop, Bookworm or newer. Paste this in a terminal and press Enter. The Raspberry Pi restarts at the end.
+One package installs both PiEEG-server and the Linux app. Needs the 64-bit Raspberry Pi OS with desktop, Bookworm or newer. Paste this in a terminal and press Enter. The Raspberry Pi restarts at the end.
 
 ```bash
 cd ~ && wget -O pieeg_0.52.1_arm64.deb https://github.com/pieeg-club/PiEEG-24/releases/download/v0.52.1/pieeg_0.52.1_arm64.deb && {
@@ -51,30 +45,17 @@ sudo apt install -y ./pieeg_0.52.1_arm64.deb && sudo reboot
 }
 ```
 
-### Start
+## 1. PiEEG-server
 
-1. Open **PiEEG** from the menu.
-2. Choose **PiEEG-24**.
-3. Press **Start**.
-
-Press **Record** to save a CSV file. **File > Open recordings folder** shows your files.
-
-No board yet? Choose **Demo signal**.
-
-### Linux PC
-
-The [Linux PC version](https://github.com/pieeg-club/PiEEG-24/releases/download/v0.52.1/pieeg_0.52.1_amd64.deb) is for Ubuntu and Debian. It shows the data of a Raspberry Pi on your network, or a demo signal. The board itself always plugs into a Raspberry Pi.
-
-## 2. PiEEG-server
-
-The server reads the board and sends the data to your network. It is already inside the Linux app, so there is nothing more to install.
+The server reads the board and sends the data to your network. You watch in a browser, on any device in the same network.
 
 ![PiEEG dashboard with 24 live channels, spectrum and head map](Images/pieeg-linux-live-data.png)
 
 *Simulated signal.*
 
-1. In the app, choose **PiEEG-24**, tick **Share on my network** and press **Start**.
-2. On a phone, tablet or computer in the same network, open **http://raspberrypi.local:1617**
+1. On the Raspberry Pi, open **PiEEG** from the menu.
+2. Choose **PiEEG-24**, tick **Share on my network** and press **Start**.
+3. On a phone, tablet or computer in the same network, open **http://raspberrypi.local:1617**
 
 If that address does not open, use the IP address of the Raspberry Pi. `hostname -I` shows it.
 
@@ -98,15 +79,35 @@ async def main():
 asyncio.run(main())
 ```
 
-This runs on the Raspberry Pi while the app shows live data. From another computer, turn sharing on and replace `127.0.0.1` with the address of the Raspberry Pi.
+This runs on the Raspberry Pi while live data is showing. From another computer, turn sharing on and replace `127.0.0.1` with the address of the Raspberry Pi.
 
 ### Standalone server
 
-[PiEEG-server](https://github.com/pieeg-club/PiEEG-server) can also be installed without the app. The current version, 0.53.0, checks a PiEEG-24 but does not stream from it yet, so use the app for live data.
+[PiEEG-server](https://github.com/pieeg-club/PiEEG-server) can also be installed on its own. The current version, 0.53.0, checks a PiEEG-24 but does not stream from it yet, so use the package above for live data.
 
 ```bash
 pieeg-server doctor --hardware --device pieeg24
 ```
+
+## 2. Linux app
+
+See and record all 24 channels in one window. It also works with PiEEG-8 and PiEEG-16.
+
+![Start PiEEG in three steps, then see the live data](Images/pieeg-linux-easy-start.png)
+
+### Start
+
+1. Open **PiEEG** from the menu.
+2. Choose **PiEEG-24**.
+3. Press **Start**.
+
+Press **Record** to save a CSV file. **File > Open recordings folder** shows your files.
+
+No board yet? Choose **Demo signal**.
+
+### Linux PC
+
+The [Linux PC version](https://github.com/pieeg-club/PiEEG-24/releases/download/v0.52.1/pieeg_0.52.1_amd64.deb) is for Ubuntu and Debian. It shows the data of a Raspberry Pi on your network, or a demo signal. The board itself always plugs into a Raspberry Pi.
 
 ## 3. Python SDK
 
