@@ -8,12 +8,30 @@ Open-source shield with 3 × TI ADS1299 · EEG, EMG, ECG · Python SDK
 
 [Docs](https://docs.pieeg.com/hardware/devices/pieeg-24) · [Store](https://pieeg.com/store/pieeg-24) · [Buy at Elecrow](https://www.elecrow.com/pieeg-24.html) · [Discord](https://discord.gg/5Ps24p47)
 
+[![Download for Raspberry Pi](https://img.shields.io/badge/DOWNLOAD-Raspberry_Pi-C51A4A?style=for-the-badge&logo=raspberrypi&logoColor=white)](https://github.com/pieeg-club/PiEEG-24/releases/download/v0.52.1/pieeg_0.52.1_arm64.deb)
+[![Download for Linux PC](https://img.shields.io/badge/DOWNLOAD-Linux_PC-0A7BBB?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/pieeg-club/PiEEG-24/releases/download/v0.52.1/pieeg_0.52.1_amd64.deb)
+
 <img src="https://raw.githubusercontent.com/pieeg-club/PiEEG-docs/main/public/images/hardware/2026/13/pieeg24_board_photo.webp" alt="PiEEG-24 shield" width="460">
 
 </div>
 
 > [!WARNING]
 > PiEEG-24 is **not a medical device**. It is for research, education and engineering. Run it **from a 5 V battery (power bank) only**, never from the mains, and read the [safety page](https://docs.pieeg.com/hardware/devices/pieeg-24/safety) before the first recording.
+
+## Install the software
+
+See and record all 24 channels, no coding needed. Needs the 64-bit Raspberry Pi OS with desktop, Bookworm or newer. Paste this in a terminal and press Enter:
+
+```bash
+cd ~ && wget -O pieeg_0.52.1_arm64.deb https://github.com/pieeg-club/PiEEG-24/releases/download/v0.52.1/pieeg_0.52.1_arm64.deb && {
+sudo systemctl disable --now pieeg-server 2>/dev/null
+sudo raspi-config nonint do_spi 0
+sudo apt update
+sudo apt install -y ./pieeg_0.52.1_arm64.deb && sudo reboot
+}
+```
+
+After the restart, open **PiEEG** from the menu, choose **PiEEG-24** and press **Start**.
 
 ## At a glance
 
@@ -30,7 +48,12 @@ Open-source shield with 3 × TI ADS1299 · EEG, EMG, ECG · Python SDK
 | **Board** | 65.1 × 56.2 mm, 4 × Ø2.7 mm holes on the Raspberry Pi pattern |
 | **Power** | 5 V battery only |
 
-## The board
+## Details
+
+Click to open.
+
+<details>
+<summary><b>Board and connectors</b></summary>
 
 ![PiEEG-24 board overview](https://raw.githubusercontent.com/pieeg-club/PiEEG-docs/main/public/images/hardware/2026/13/pieeg24_overview.webp)
 
@@ -45,13 +68,27 @@ Open-source shield with 3 × TI ADS1299 · EEG, EMG, ECG · Python SDK
 
 A rotatable 3D model is in the [docs](https://docs.pieeg.com/hardware/devices/pieeg-24).
 
-## Electrodes
+</details>
+
+<details>
+<summary><b>Electrodes and montage</b></summary>
 
 ![PiEEG-24 electrode connections](https://raw.githubusercontent.com/pieeg-club/PiEEG-docs/main/public/images/hardware/2026/13/pieeg24_electrodes.webp)
 
 Ref goes on the left ear, Bias on the right ear. Both are shared by all three chips.
 
-## Raspberry Pi pins
+![PiEEG-24 suggested montage](https://raw.githubusercontent.com/pieeg-club/PiEEG-docs/main/public/images/hardware/2026/13/pieeg24_montage.webp)
+
+| Channels | Sites |
+|---|---|
+| 1–8 (J2) | Fp1, Fp2, C3, C4, P7, P8, O1, O2 |
+| 9–16 (J3) | F7, F8, F3, F4, T7, T8, P3, P4 |
+| 17–24 (J4) | Fz, Cz, Pz, Oz, FC3, FC4, CP3, CP4 |
+
+</details>
+
+<details>
+<summary><b>Raspberry Pi pins</b></summary>
 
 ![PiEEG-24 Raspberry Pi pins](https://raw.githubusercontent.com/pieeg-club/PiEEG-docs/main/public/images/hardware/2026/13/pieeg24_gpio.webp)
 
@@ -63,17 +100,10 @@ Ref goes on the left ear, Bias on the right ear. Both are shared by all three ch
 
 Shared SPI0: MOSI pin 19, MISO pin 21, SCLK pin 23. Chip 1 drives the clock of chips 2 and 3, so all 24 channels sample together.
 
-## Suggested montage
+</details>
 
-![PiEEG-24 suggested montage](https://raw.githubusercontent.com/pieeg-club/PiEEG-docs/main/public/images/hardware/2026/13/pieeg24_montage.webp)
-
-| Channels | Sites |
-|---|---|
-| 1–8 (J2) | Fp1, Fp2, C3, C4, P7, P8, O1, O2 |
-| 9–16 (J3) | F7, F8, F3, F4, T7, T8, P3, P4 |
-| 17–24 (J4) | Fz, Cz, Pz, Oz, FC3, FC4, CP3, CP4 |
-
-## Quick start
+<details>
+<summary><b>Python SDK: quick start</b></summary>
 
 **1. Enable SPI.** Run `sudo raspi-config` and choose **Interface Options → SPI → Yes**, then reboot. Keep GPIO19 and GPIO21 free: no SPI1 overlay and no I²S audio overlay in `/boot/firmware/config.txt`.
 
@@ -101,9 +131,12 @@ python3 plot_live.py --save rec.csv  # also record to CSV
 ```
 
 > [!NOTE]
-> **PiEEG Server does not support the PiEEG-24.** If it is installed from another PiEEG board, run `python3 reset_gpio.py` first to stop it and free the pins.
+> Close the PiEEG app before you run these scripts. If an older PiEEG Server is running, run `python3 reset_gpio.py` first to stop it and free the pins.
 
-## SDK
+</details>
+
+<details>
+<summary><b>Python SDK: scripts and code</b></summary>
 
 | Script | What it does |
 |---|---|
@@ -125,7 +158,10 @@ with PiEEG24(sample_rate=250) as dev:
     data = dev.read(250)   # numpy array (250, 24), microvolts
 ```
 
-## Datasets
+</details>
+
+<details>
+<summary><b>Datasets</b></summary>
 
 Each file in [`Dataset`](Dataset) holds 15,000 samples of all 24 channels at about 249 SPS (about 60 s), in µV.
 
@@ -140,13 +176,12 @@ Eye blinks on channel 24, filtered 0.1–15 Hz with [`Dataset/Graph_SDK/eeg_ch24
 
 ![PiEEG-24 eye blinks](https://raw.githubusercontent.com/pieeg-club/PiEEG-docs/main/public/images/hardware/2026/13/pieeg24_blinks.webp)
 
-## Documentation
+</details>
+
+## Documentation and support
 
 - **Docs:** [docs.pieeg.com/hardware/devices/pieeg-24](https://docs.pieeg.com/hardware/devices/pieeg-24) covers setup, pinout, software, specification, troubleshooting and safety.
 - **PDFs:** datasheet, mechanical drawing, pinout guide, quick start and software guide are on the [store page](https://pieeg.com/store/pieeg-24).
-
-## Support
-
 - Discord: [discord.gg/5Ps24p47](https://discord.gg/5Ps24p47)
 - Email: [pieeg@pieeg.com](mailto:pieeg@pieeg.com)
 - More PiEEG projects: [github.com/pieeg-club](https://github.com/pieeg-club)
