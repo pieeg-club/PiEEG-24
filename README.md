@@ -4,7 +4,8 @@
 
 **24 channels of EEG on a Raspberry Pi**
 
-Open-source shield with 3 × TI ADS1299 · EEG, EMG, ECG · Python SDK
+Open-source shield with 3 × TI ADS1299 · EEG, EMG, ECG<br>
+Linux app · PiEEG-server · Python SDK
 
 [Docs](https://docs.pieeg.com/hardware/devices/pieeg-24) · [Store](https://pieeg.com/store/pieeg-24) · [Buy at Elecrow](https://www.elecrow.com/pieeg-24.html) · [Discord](https://discord.gg/5Ps24p47)
 
@@ -18,9 +19,28 @@ Open-source shield with 3 × TI ADS1299 · EEG, EMG, ECG · Python SDK
 > [!WARNING]
 > PiEEG-24 is **not a medical device**. It is for research, education and engineering. Run it **from a 5 V battery (power bank) only**, never from the mains, and read the [safety page](https://docs.pieeg.com/hardware/devices/pieeg-24/safety) before the first recording.
 
-## Install the software
+## Software for PiEEG-24
 
-See and record all 24 channels, no coding needed. Needs the 64-bit Raspberry Pi OS with desktop, Bookworm or newer. Paste this in a terminal and press Enter:
+There are three ways to use the board. **New here? Start with the Linux app.**
+
+| | [1. Linux app](#1-linux-app) | [2. PiEEG-server](#2-pieeg-server) | [3. Python SDK](#3-python-sdk) |
+|---|---|---|---|
+| **Best for** | Seeing and recording EEG right away | Watching from another device, or feeding your own program | Writing your own Python code |
+| **Coding** | None | None to watch, a little to use the data | Python |
+| **You get** | A window with live channels, spectrum, head map and recording | The same dashboard in a browser, plus a live data stream | Self-test, live plot, recording scripts and a driver |
+| **Install** | One command | Included in the Linux app | `git clone` |
+
+Only one program can use the board at a time. Close one before you start another.
+
+## 1. Linux app
+
+See and record all 24 channels in one window. It also works with PiEEG-8 and PiEEG-16.
+
+![Start PiEEG in three steps, then see the live data](Images/pieeg-linux-easy-start.png)
+
+### Install on the Raspberry Pi
+
+Needs the 64-bit Raspberry Pi OS with desktop, Bookworm or newer. Paste this in a terminal and press Enter. The Raspberry Pi restarts at the end.
 
 ```bash
 cd ~ && wget -O pieeg_0.52.1_arm64.deb https://github.com/pieeg-club/PiEEG-24/releases/download/v0.52.1/pieeg_0.52.1_arm64.deb && {
@@ -31,7 +51,118 @@ sudo apt install -y ./pieeg_0.52.1_arm64.deb && sudo reboot
 }
 ```
 
-After the restart, open **PiEEG** from the menu, choose **PiEEG-24** and press **Start**.
+### Start
+
+1. Open **PiEEG** from the menu.
+2. Choose **PiEEG-24**.
+3. Press **Start**.
+
+Press **Record** to save a CSV file. **File > Open recordings folder** shows your files.
+
+No board yet? Choose **Demo signal**.
+
+### Linux PC
+
+The [Linux PC version](https://github.com/pieeg-club/PiEEG-24/releases/download/v0.52.1/pieeg_0.52.1_amd64.deb) is for Ubuntu and Debian. It shows the data of a Raspberry Pi on your network, or a demo signal. The board itself always plugs into a Raspberry Pi.
+
+## 2. PiEEG-server
+
+The server reads the board and sends the data to your network. It is already inside the Linux app, so there is nothing more to install.
+
+![PiEEG dashboard with 24 live channels, spectrum and head map](Images/pieeg-linux-live-data.png)
+
+*Simulated signal.*
+
+1. In the app, choose **PiEEG-24**, tick **Share on my network** and press **Start**.
+2. On a phone, tablet or computer in the same network, open **http://raspberrypi.local:1617**
+
+If that address does not open, use the IP address of the Raspberry Pi. `hostname -I` shows it.
+
+> [!NOTE]
+> While sharing is on, anyone on the same network can watch and control the session. Use it only on a network you trust.
+
+### Use the live data in your own program
+
+Every sample is sent as JSON over a WebSocket on port 1616. Install the library with `sudo apt install -y python3-websockets`, then:
+
+```python
+import asyncio, json, websockets
+
+async def main():
+    async with websockets.connect("ws://127.0.0.1:1616") as ws:
+        async for message in ws:
+            frame = json.loads(message)
+            if "channels" in frame:
+                print(frame["channels"])   # 24 values in microvolts
+
+asyncio.run(main())
+```
+
+This runs on the Raspberry Pi while the app shows live data. From another computer, turn sharing on and replace `127.0.0.1` with the address of the Raspberry Pi.
+
+### Standalone server
+
+[PiEEG-server](https://github.com/pieeg-club/PiEEG-server) can also be installed without the app. The current version, 0.53.0, checks a PiEEG-24 but does not stream from it yet, so use the app for live data.
+
+```bash
+pieeg-server doctor --hardware --device pieeg24
+```
+
+## 3. Python SDK
+
+Simple scripts and a driver for your own code, in the [`SDK`](SDK) folder.
+
+**1. Enable SPI.** Run `sudo raspi-config` and choose **Interface Options → SPI → Yes**, then reboot. Keep GPIO19 and GPIO21 free: no SPI1 overlay and no I²S audio overlay in `/boot/firmware/config.txt`.
+
+**2. Install.**
+
+```bash
+sudo apt install -y git python3-spidev python3-numpy python3-scipy python3-matplotlib python3-openpyxl
+git clone https://github.com/pieeg-club/PiEEG-24.git
+cd PiEEG-24/SDK
+```
+
+**3. Self-test (no electrodes).**
+
+```bash
+python3 selftest.py
+```
+
+![PiEEG-24 self-test](https://raw.githubusercontent.com/pieeg-club/PiEEG-docs/main/public/images/hardware/2026/13/pieeg24_selftest.webp)
+
+**4. Live view.** Connect the electrodes, then:
+
+```bash
+python3 plot_live.py                 # 24 channels, 1–40 Hz, 50 Hz notch
+python3 plot_live.py --save rec.csv  # also record to CSV
+```
+
+> [!NOTE]
+> Close the PiEEG app before you run these scripts. If an older PiEEG Server is running, run `python3 reset_gpio.py` first to stop it and free the pins.
+
+### Scripts and driver
+
+| Script | What it does |
+|---|---|
+| [`selftest.py`](SDK/selftest.py) | Chip IDs, data rate, noise with shorted inputs, internal test signal; PASS/FAIL and a PNG report |
+| [`plot_live.py`](SDK/plot_live.py) | Live plot of 24 channels. Options: `--mode`, `--rate`, `--lo`/`--hi`, `--notch`, `--raw`, `--save`. Keys: `n` `t` `s` `+` `-` `a` |
+| [`record.py`](SDK/record.py) | Records to Excel with `data` and `summary` sheets |
+| [`record_short.py`](SDK/record_short.py) | Records the noise floor with all inputs shorted |
+| [`one_channel.py`](SDK/one_channel.py) | Large live view of one channel |
+| [`reset_gpio.py`](SDK/reset_gpio.py) | Stops PiEEG Server and frees the SPI/GPIO pins |
+| [`pieeg24.py`](SDK/pieeg24.py) | The driver for your own code |
+
+Add `--mock` to any script to try it without hardware.
+
+```python
+from pieeg24 import PiEEG24
+
+with PiEEG24(sample_rate=250) as dev:
+    print(dev.chip_ids)    # three IDs, 0x3E each
+    data = dev.read(250)   # numpy array (250, 24), microvolts
+```
+
+# Hardware
 
 ## At a glance
 
@@ -48,7 +179,7 @@ After the restart, open **PiEEG** from the menu, choose **PiEEG-24** and press *
 | **Board** | 65.1 × 56.2 mm, 4 × Ø2.7 mm holes on the Raspberry Pi pattern |
 | **Power** | 5 V battery only |
 
-## The board
+## Connectors and LEDs
 
 ![PiEEG-24 board overview](https://raw.githubusercontent.com/pieeg-club/PiEEG-docs/main/public/images/hardware/2026/13/pieeg24_overview.webp)
 
@@ -91,58 +222,6 @@ Shared SPI0: MOSI pin 19, MISO pin 21, SCLK pin 23. Chip 1 drives the clock of c
 | 9–16 (J3) | F7, F8, F3, F4, T7, T8, P3, P4 |
 | 17–24 (J4) | Fz, Cz, Pz, Oz, FC3, FC4, CP3, CP4 |
 
-## Python SDK quick start
-
-**1. Enable SPI.** Run `sudo raspi-config` and choose **Interface Options → SPI → Yes**, then reboot. Keep GPIO19 and GPIO21 free: no SPI1 overlay and no I²S audio overlay in `/boot/firmware/config.txt`.
-
-**2. Install.**
-
-```bash
-sudo apt install -y git python3-spidev python3-numpy python3-scipy python3-matplotlib python3-openpyxl
-git clone https://github.com/pieeg-club/PiEEG-24.git
-cd PiEEG-24/SDK
-```
-
-**3. Self-test (no electrodes).**
-
-```bash
-python3 selftest.py
-```
-
-![PiEEG-24 self-test](https://raw.githubusercontent.com/pieeg-club/PiEEG-docs/main/public/images/hardware/2026/13/pieeg24_selftest.webp)
-
-**4. Live view.** Connect the electrodes, then:
-
-```bash
-python3 plot_live.py                 # 24 channels, 1–40 Hz, 50 Hz notch
-python3 plot_live.py --save rec.csv  # also record to CSV
-```
-
-> [!NOTE]
-> Close the PiEEG app before you run these scripts. If an older PiEEG Server is running, run `python3 reset_gpio.py` first to stop it and free the pins.
-
-## SDK
-
-| Script | What it does |
-|---|---|
-| [`selftest.py`](SDK/selftest.py) | Chip IDs, data rate, noise with shorted inputs, internal test signal; PASS/FAIL and a PNG report |
-| [`plot_live.py`](SDK/plot_live.py) | Live plot of 24 channels. Options: `--mode`, `--rate`, `--lo`/`--hi`, `--notch`, `--raw`, `--save`. Keys: `n` `t` `s` `+` `-` `a` |
-| [`record.py`](SDK/record.py) | Records to Excel with `data` and `summary` sheets |
-| [`record_short.py`](SDK/record_short.py) | Records the noise floor with all inputs shorted |
-| [`one_channel.py`](SDK/one_channel.py) | Large live view of one channel |
-| [`reset_gpio.py`](SDK/reset_gpio.py) | Stops PiEEG Server and frees the SPI/GPIO pins |
-| [`pieeg24.py`](SDK/pieeg24.py) | The driver for your own code |
-
-Add `--mock` to any script to try it without hardware.
-
-```python
-from pieeg24 import PiEEG24
-
-with PiEEG24(sample_rate=250) as dev:
-    print(dev.chip_ids)    # three IDs, 0x3E each
-    data = dev.read(250)   # numpy array (250, 24), microvolts
-```
-
 ## Datasets
 
 Each file in [`Dataset`](Dataset) holds 15,000 samples of all 24 channels at about 249 SPS (about 60 s), in µV.
@@ -156,7 +235,7 @@ Each file in [`Dataset`](Dataset) holds 15,000 samples of all 24 channels at abo
 
 Eye blinks on channel 24, filtered 0.1–15 Hz with [`Dataset/Graph_SDK/eeg_ch24_filter.py`](Dataset/Graph_SDK/eeg_ch24_filter.py):
 
-![PiEEG-24 eye blinks](https://raw.githubusercontent.com/pieeg-club/PiEEG-docs/main/public/images/hardware/2026/13/pieeg24_blinks.webp)
+![PiEEG-24 eye blinks](Images/ch24_blinks_filtered.png)
 
 ## Documentation
 
